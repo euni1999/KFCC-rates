@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>새마을금고 지역별 최고 예금금리</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f9;--card:#fff;--text:#1a1d21;--muted:#667085;--line:#e4e7ec;--accent:#0b6bcb;--hi-bg:#fff3cf;--hi-text:#7a4f00;--chip:#eef2f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2129;--text:#eceff4;--muted:#9aa3b2;--line:#2c323d;--accent:#5aa6ff;--hi-bg:#4a3a10;--hi-text:#ffd978;--chip:#2a303b}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2129;--text:#eceff4;--muted:#9aa3b2;--line:#2c323d;--accent:#5aa6ff;--hi-bg:#4a3a10;--hi-text:#ffd978;--chip:#2a303b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:20px;margin:0 0 4px}
+.meta{color:var(--muted);font-size:13px;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,select{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--card)}
+tr:last-child td{border-bottom:0}
+td.rate{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+th.rate{text-align:right}
+.rep{color:var(--muted)}
+.top{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--hi-bg);color:var(--hi-text);font-size:11px;font-weight:700}
+.more{border:0;background:var(--chip);color:var(--muted);border-radius:999px;padding:1px 8px;margin-left:6px;font:inherit;font-size:12px;cursor:pointer}
+.list{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.note{color:var(--muted);font-size:12.5px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>새마을금고 지역별 최고 예금금리</h1>
+<p class="meta" id="meta"></p>
+<div class="bar">
+<div class="tabs" id="tabs" role="group" aria-label="상품 선택"></div>
+<select id="sort" aria-label="정렬"><option value="rate">금리 높은 순</option><option value="region">지역 순</option></select>
+</div>
+<div class="card"><table>
+<thead><tr><th>지역</th><th>금고명</th><th>상품</th><th class="rate">금리(연, %)</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p class="note" id="note"></p>
+</div>
+<script src="data/latest.js"></script>
+<script>
+const SNAP={"collected_at":"2026-12-04 08:35","basis":"12개월 이상 기본이율(세전, 정기예탁금은 만기지급식)","failed_codes":[],"records":[{"region":"서울","product":"정기예탁금","rate":4.15,"names":["동작"]},{"region":"서울","product":"Block예금","rate":6.0,"names":["서초제일"]},{"region":"서울","product":"MG더뱅킹정기예금","rate":4.09,"names":["남대문","보광동","안암동","용산","은평","평화","한남동"]},{"region":"부산","product":"정기예탁금","rate":4.1,"names":["부산제일"]},{"region":"부산","product":"Block예금","rate":4.0,"names":["구포","금성동","북부산"]},{"region":"부산","product":"MG더뱅킹정기예금","rate":4.0,"names":["부산제일"]},{"region":"대구","product":"정기예탁금","rate":3.9,"names":["달성","대구제일","상동","새북구","수성","수성1가","중동","팔달"]},{"region":"대구","product":"Block예금","rate":3.9,"names":["수성1가"]},{"region":"대구","product":"MG더뱅킹정기예금","rate":4.01,"names":["공산","대경","대구제일","바른","북구","해안"]},{"region":"인천","product":"정기예탁금","rate":4.0,"names":["용일"]},{"region":"인천","product":"Block예금","rate":4.2,"names":["부평제일"]},{"region":"인천","product":"MG더뱅킹정기예금","rate":4.09,"names":["도화1동"]},{"region":"전남광주","product":"정기예탁금","rate":4.0,"names":["남광주","동광","염주"]},{"region":"전남광주","product":"Block예금","rate":4.22,"names":["동운"]},{"region":"전남광주","product":"MG더뱅킹정기예금","rate":4.01,"names":["동부","동운","무등","북광주","염주","영암성실","우주","제일","해제"]},{"region":"대전","product":"정기예탁금","rate":4.0,"names":["남대전","대흥","원중앙","창신","한마음"]},{"region":"대전","product":"Block예금","rate":6.0,"names":["예스"]},{"region":"대전","product":"MG더뱅킹정기예금","rate":3.93,"names":["창신"]},{"region":"울산","product":"정기예탁금","rate":4.0,"names":["울주"]},{"region":"울산","product":"Block예금","rate":3.7,"names":["중울산"]},{"region":"울산","product":"MG더뱅킹정기예금","rate":3.71,"names":["신정"]},{"region":"세종","product":"정기예탁금","rate":3.5,"names":["백제","삼성"]},{"region":"세종","product":"Block예금","rate":3.5,"names":["백제","행복"]},{"region":"세종","product":"MG더뱅킹정기예금","rate":3.3,"names":["백제"]},{"region":"경기","product":"정기예탁금","rate":4.15,"names":["용인제일"]},{"region":"경기","product":"Block예금","rate":4.1,"names":["고양동부","평택"]},{"region":"경기","product":"MG더뱅킹정기예금","rate":4.01,"names":["고양동부","안성장학","일산","파주"]},{"region":"강원","product":"정기예탁금","rate":4.01,"names":["춘천동부"]},{"region":"강원","product":"Block예금","rate":3.9,"names":["꿈드림","춘천동남"]},{"region":"강원","product":"MG더뱅킹정기예금","rate":4.01,"names":["금강","동명","하늘내린"]},{"region":"충북","product":"정기예탁금","rate":4.0,"names":["상진","우리"]},{"region":"충북","product":"Block예금","rate":4.0,"names":["우리"]},{"region":"충북","product":"MG더뱅킹정기예금","rate":4.01,"names":["충주SM"]},{"region":"충남","product":"정기예탁금","rate":4.0,"names":["남면","소원","원북","청양","태안"]},{"region":"충남","product":"Block예금","rate":5.2,"names":["보령시"]},{"region":"충남","product":"MG더뱅킹정기예금","rate":4.0,"names":["소원","천안미래"]},{"region":"전북","product":"정기예탁금","rate":4.0,"names":["만경","열린","지평선"]},{"region":"전북","product":"Block예금","rate":4.31,"names":["정읍"]},{"region":"전북","product":"MG더뱅킹정기예금","rate":4.09,"names":["조촌"]},{"region":"경북","product":"정기예탁금","rate":4.05,"names":["영양청송"]},{"region":"경북","product":"Block예금","rate":4.1,"names":["진량"]},{"region":"경북","product":"MG더뱅킹정기예금","rate":4.01,"names":["중앙","하양","화성"]},{"region":"경남","product":"정기예탁금","rate":4.05,"names":["반송"]},{"region":"경남","product":"Block예금","rate":4.0,"names":["창선","활천"]},{"region":"경남","product":"MG더뱅킹정기예금","rate":3.81,"names":["밀양"]},{"region":"제주","product":"정기예탁금","rate":4.2,"names":["개인택시"]},{"region":"제주","product":"Block예금","rate":4.0,"names":["대포","북제주","제주서부","한라"]},{"region":"제주","product":"MG더뱅킹정기예금","rate":4.01,"names":["서홍","아라","예래동","우정","제주남원동부","하나","하원","호남"]}]};
+const D=window.KFCC_DATA||SNAP;
+const PRODS=["정기예탁금","Block예금","MG더뱅킹정기예금"];
+const ORDER=[...new Set(D.records.map(r=>r.region))];
+const MAX={};PRODS.forEach(p=>MAX[p]=Math.max(...D.records.filter(r=>r.product===p).map(r=>r.rate)));
+let prod="전체",sort="rate";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("meta").textContent="수집 일시 "+D.collected_at+" · 기준: "+D.basis;
+document.getElementById("note").textContent="지역은 새마을금고중앙회 전국지도 구분 기준이며, 직장·조합 금고는 제외했습니다. 동률인 경우 금고명을 함께 표시합니다. 실제 가입 조건과 금리는 해당 금고에 확인하시기 바랍니다.";
+function tabs(){const el=document.getElementById("tabs");el.innerHTML=["전체",...PRODS].map(p=>`<button type="button" data-p="${esc(p)}" aria-pressed="${p===prod}">${esc(p)}</button>`).join("")}
+function render(){
+ let rs=D.records.filter(r=>prod==="전체"||r.product===prod);
+ rs=[...rs].sort((a,b)=>sort==="rate"?(b.rate-a.rate)||(ORDER.indexOf(a.region)-ORDER.indexOf(b.region)):(ORDER.indexOf(a.region)-ORDER.indexOf(b.region))||(PRODS.indexOf(a.product)-PRODUCTS_IDX(b)));
+ let prev="";
+ document.getElementById("rows").innerHTML=rs.map((r,i)=>{
+  const same=sort==="region"&&r.region===prev;prev=r.region;
+  const n=r.names,first=n.length?esc(n[0]):"해당 금고 없음";
+  const more=n.length>1?`<button type="button" class="more" data-i="${i}" aria-expanded="false">외 ${n.length-1}곳</button><span class="list" hidden>${n.slice(1).map(esc).join(", ")}</span>`:"";
+  const top=r.rate>0&&r.rate===MAX[r.product]?`<span class="top">전국 최고</span>`:"";
+  return `<tr><td class="${same?"rep":""}">${same?"〃":esc(r.region)}</td><td>${first}${more}</td><td>${esc(r.product)}</td><td class="rate">${r.rate.toFixed(2)}${top}</td></tr>`}).join("");
+}
+function PRODUCTS_IDX(b){return PRODS.indexOf(b.product)}
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;prod=b.dataset.p;tabs();render()});
+document.getElementById("sort").addEventListener("change",e=>{sort=e.target.value;render()});
+document.getElementById("rows").addEventListener("click",e=>{const b=e.target.closest(".more");if(!b)return;const l=b.nextElementSibling,o=l.hidden;l.hidden=!o;b.setAttribute("aria-expanded",String(o))});
+tabs();render();
+</script>
+</body>
+</html>
